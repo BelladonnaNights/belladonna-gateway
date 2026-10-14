@@ -160,6 +160,10 @@
           <button type="button" class="toggle-btn" id="roleBtnVenue" onclick="selectSignupRole('venue')">Venue</button>
         </div>
       </div>
+      <div class="field" id="signupVenueNameField" style="display:none">
+        <label>Venue Name</label>
+        <input type="text" id="signupVenueName" placeholder="e.g. Belladonna Bar">
+      </div>
       <div class="field">
         <label>Full Name</label>
         <input type="text" id="signupName" placeholder="Your name">
@@ -542,6 +546,7 @@
     signupRole = role;
     document.getElementById('roleBtnHost').classList.toggle('active', role === 'host');
     document.getElementById('roleBtnVenue').classList.toggle('active', role === 'venue');
+    document.getElementById('signupVenueNameField').style.display = role === 'venue' ? '' : 'none';
   };
 
   window.switchTab = function(which) {
@@ -733,6 +738,8 @@
     const btn = document.getElementById("signupBtn");
 
     if (!signupRole) { showMsg("Choose whether you're signing up as a Host or a Venue.", "error"); return; }
+    const venueName = signupRole === 'venue' ? document.getElementById('signupVenueName').value.trim() : '';
+    if (signupRole === 'venue' && !venueName) { showMsg("Enter your venue's name — it becomes your Venue ID.", "error"); return; }
     if (!name || !email || !password) { showMsg("Name, email, and password are required.", "error"); return; }
     if (password.length < 6) { showMsg("Password must be at least 6 characters.", "error"); return; }
     if (password !== confirm) { showMsg("Passwords don't match.", "error"); return; }
@@ -765,6 +772,7 @@
         username: username || null,
         hostId: null,
         venueId: null,
+        venueName: venueName || null,
         accountType: signupRole, // "host" or "venue"
         status: "active",
         banUntil: null,
