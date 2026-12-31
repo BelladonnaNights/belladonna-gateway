@@ -365,7 +365,7 @@
     document.querySelector('.toggle-row').style.display = 'none';
   };
   window.showNoAccess = function(name, appKey, profile, uid) {
-    document.getElementById('noAccessMsg').textContent = (name ? name + ", your" : "Your") + " account doesn't have access to " + (appKey || "this app") + " yet — but you can request it below, or any of the others.";
+    document.getElementById('noAccessMsg').textContent = (name ? name + ", your" : "Your") + " account doesn't have access to " + (appKey || "this app") + (ADMIN_GATED_APPS.includes(appKey) ? " — that one is for Belladonna admins. You can request any of the apps below." : " yet — but you can request it below, or any of the others.");
     ['panelSignin', 'panelSignup', 'panelForgot', 'panelContinue', 'panelAccount', 'panelHostSetup'].forEach(id => document.getElementById(id).classList.remove('active'));
     document.getElementById('panelNoAccess').classList.add('active');
     document.querySelector('.toggle-row').style.display = 'none';
@@ -418,7 +418,9 @@
       snap.forEach(d => { const r = d.data(); if (r.status === 'pending') pendingIds.add(r.catalogId); });
     } catch (e) { /* if this fails, requests just won't show as pending yet — not fatal */ }
 
-    el.innerHTML = '<div class="access-list">' + APP_CATALOG.map(item => {
+    // Only the apps themselves can be requested. Admin rows show only for someone who already has that access.
+    const rows = APP_CATALOG.filter(item => item.kind !== 'admin' || catalogHasAccess(profile, item));
+    el.innerHTML = '<div class="access-list">' + rows.map(item => {
       const has = catalogHasAccess(profile, item);
       const isPending = pendingIds.has(item.id);
       const highlight = item.id === highlightCatalogId;
